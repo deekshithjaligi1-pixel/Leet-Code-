@@ -1,0 +1,350 @@
+Given a linked list, swap every two adjacent nodes and return its head. You must solve the problem without modifying the values in the list's nodes (i.e., only nodes themselves may be changed.)
+
+ 
+
+Example 1:
+
+Input: head = [1,2,3,4]
+
+Output: [2,1,4,3]
+
+Explanation:
+
+
+Example 2:
+
+Input: head = []
+
+Output: []
+
+Example 3:
+
+Input: head = [1]
+
+Output: [1]
+
+Example 4:
+
+Input: head = [1,2,3]
+
+Output: [2,1,3]
+
+
+Constraints:
+
+The number of nodes in the list is in the range [0, 100].
+0 <= Node.val <= 100
+
+------------------------------------------------------------------------------------
+## Swap Nodes in Pairs – Java Solution
+
+The problem asks us to **swap every two adjacent nodes in a linked list without changing their values.** We must change the node connections (pointers).
+
+### 1. Approach: Iterative (Using Dummy Node)
+
+We use three pointers to swap two adjacent nodes.
+
+Consider:
+
+```text
+1 → 2 → 3 → 4 → null
+```
+
+We need:
+
+```text
+2 → 1 → 4 → 3 → null
+```
+
+For every pair, we perform three pointer changes.
+
+**Step 1:** Identify three nodes:
+
+```text
+prev → first → second → nextPair
+```
+
+Initially:
+
+- `prev` points to the node before the pair.
+- `first` points to the first node.
+- `second` points to the second node.
+
+**Step 2:** Change the connections:
+
+```java
+first.next = second.next;
+second.next = first;
+prev.next = second;
+```
+
+These three statements perform the swap.
+
+---
+
+### 2. Java Code (Complete Solution)
+
+```java
+class Solution {
+    public ListNode swapPairs(ListNode head) {
+
+        // Create a dummy node
+        ListNode dummy = new ListNode(0);
+        dummy.next = head;
+
+        // Previous node
+        ListNode prev = dummy;
+
+        while (prev.next != null && prev.next.next != null) {
+
+            // First node
+            ListNode first = prev.next;
+
+            // Second node
+            ListNode second = first.next;
+
+            // Swap the nodes
+            first.next = second.next;
+            second.next = first;
+            prev.next = second;
+
+            // Move prev to the end of the swapped pair
+            prev = first;
+        }
+
+        return dummy.next;
+    }
+}
+```
+
+---
+
+### 3. Explanation of Each Line
+
+**1. Create a dummy node**
+
+```java
+ListNode dummy = new ListNode(0);
+dummy.next = head;
+```
+
+Why do we need a dummy node?
+
+Initially:
+
+```text
+dummy → 1 → 2 → 3 → 4 → null
+```
+
+After swapping, the head itself changes from `1` to `2`.
+
+Using a dummy node makes it easier to update the head without special handling.
+
+**2. Initialize prev**
+
+```java
+ListNode prev = dummy;
+```
+
+`prev` points to the node before the current pair.
+
+Initially:
+
+```text
+prev
+ ↓
+dummy → 1 → 2 → 3 → 4
+```
+
+**3. While condition**
+
+```java
+while (prev.next != null && prev.next.next != null)
+```
+
+Why two conditions?
+
+- `prev.next != null`: Checks whether the first node exists.
+- `prev.next.next != null`: Checks whether the second node exists.
+
+We can only swap when both nodes are available.
+
+**4. Identify the first node**
+
+```java
+ListNode first = prev.next;
+```
+
+Initially:
+
+```text
+first
+  ↓
+dummy → 1 → 2 → 3 → 4
+```
+
+`first` points to node `1`.
+
+**5. Identify the second node**
+
+```java
+ListNode second = first.next;
+```
+
+```text
+first       second
+  ↓           ↓
+  1    →      2    → 3 → 4
+```
+
+**6. First pointer change**
+
+```java
+first.next = second.next;
+```
+
+Now node `1` points to node `3`.
+
+```text
+1 → 3 → 4
+2
+```
+
+**7. Second pointer change**
+
+```java
+second.next = first;
+```
+
+Now node `2` points to node `1`.
+
+```text
+2 → 1 → 3 → 4
+```
+
+**8. Third pointer change**
+
+```java
+prev.next = second;
+```
+
+Connect the previous node to node `2`.
+
+Now the first pair is completely swapped.
+
+```text
+dummy → 2 → 1 → 3 → 4
+```
+
+**9. Move prev**
+
+```java
+prev = first;
+```
+
+Why `first`?
+
+Because after swapping, `first` is at the end of the swapped pair.
+
+```text
+dummy → 2 → 1 → 3 → 4
+                 ↑
+                prev
+```
+
+Now we can swap the next pair (`3` and `4`).
+
+---
+
+### 4. Dry Run
+
+Input:
+
+```text
+1 → 2 → 3 → 4 → null
+```
+
+**Initially:**
+
+```text
+dummy → 1 → 2 → 3 → 4
+prev = dummy
+```
+
+**Iteration 1: Swap 1 and 2**
+
+```java
+first = prev.next;      // 1
+second = first.next;    // 2
+
+first.next = second.next;
+second.next = first;
+prev.next = second;
+```
+
+Result:
+
+```text
+dummy → 2 → 1 → 3 → 4
+```
+
+Move:
+
+```java
+prev = first;
+```
+
+Now `prev` points to node `1`.
+
+**Iteration 2: Swap 3 and 4**
+
+```text
+dummy → 2 → 1 → 4 → 3
+```
+
+Move `prev` to node `3`.
+
+Now the while condition becomes false because there are no more pairs.
+
+**Final Output:**
+
+```text
+[2,1,4,3]
+```
+
+---
+
+### 5. Edge Cases
+
+| Input | Output | Explanation |
+|---|---|---|
+| `[]` | `[]` | No nodes |
+| `[1]` | `[1]` | Only one node |
+| `[1,2]` | `[2,1]` | One pair |
+| `[1,2,3]` | `[2,1,3]` | Last node remains unchanged |
+| `[1,2,3,4]` | `[2,1,4,3]` | Two pairs |
+
+### 6. Complexity Analysis
+
+| Complexity | Value | Reason |
+|---|---|---|
+| Time | O(n) | We visit each pair once. |
+| Space | O(1) | We use only a few extra pointers. |
+
+### Important Interview Points
+
+1. We are swapping **nodes, not node values**.
+2. We use a dummy node to handle head changes easily.
+3. We need three pointer updates to swap a pair.
+4. If the list contains an odd number of nodes, the last node remains unchanged.
+5. The solution uses constant extra space: O(1).
+
+**Interview tip:** Remember this pointer sequence:
+
+```java
+first.next = second.next;
+second.next = first;
+prev.next = second;
+```
+
+These are the three most important statements in this problem.
