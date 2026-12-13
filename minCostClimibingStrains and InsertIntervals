@@ -1,0 +1,40 @@
+class Solution {
+    public int minCostClimbingStairs(int[] cost) {
+        int n = cost.length;
+        int[] dp = new int[n];
+        dp[0] = cost[0];
+        dp[1] = cost[1];
+        for (int i=2;i<n;i++) {
+            dp[i] = cost[i]+ Math.min(dp[i-1],dp[i-2]);
+        }
+        return Math.min(dp[n-1],dp[n-2]);
+    }
+}
+------------------------------------------
+class Solution {
+    public int[][] insert(int[][] intervals, int[] newInterval) {
+    List<int[]> result = new ArrayList<>();
+    int i = 0;
+    int n = intervals.length;
+
+    while (i < n && intervals[i][1] < newInterval[0]) {
+    result.add(intervals[i]);
+        i++;
+    }
+     // Phase 2: Merge overlapping intervals
+    while (i < n && intervals[i][0] <= newInterval[1]) {
+        newInterval[0] = Math.min(newInterval[0], intervals[i][0]);
+        newInterval[1] = Math.max(newInterval[1], intervals[i][1]);
+        i++;
+    }
+
+    // Add the merged interval
+    result.add(newInterval);
+    // Phase 3: Add remaining intervals
+    while (i < n) {
+        result.add(intervals[i]);
+        i++;
+    }
+    return result.toArray(new int[result.size()][]);
+    }
+}
