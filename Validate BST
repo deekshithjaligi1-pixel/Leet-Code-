@@ -1,0 +1,287 @@
+class Solution {
+    public boolean isValidBST(TreeNode root) {
+       return validate(root ,Long.MIN_VALUE ,Long.MAX_VALUE); 
+    }
+        private boolean validate(TreeNode node, long low, long high) {
+        if (node == null) {
+            return true;
+        }
+
+        if (node.val <= low || node.val >= high) {
+            return false;
+        }
+
+        return validate(node.left, low, node.val)
+            && validate(node.right, node.val, high);
+    }
+}
+
+ Optimal Code Explanation
+Let's understand the code in a very simple way using both test cases. Focus on **how `low` and `high` change when we move left and right.**
+
+## First, understand the main logic
+
+```java
+return validate(root, Long.MIN_VALUE, Long.MAX_VALUE);
+```
+
+We start with the root and allow the complete integer range.
+
+```java
+if (node == null) {
+    return true;
+}
+```
+If there is no node, return true.
+
+```java
+if (node.val <= low || node.val >= high) {
+    return false;
+}
+```
+If the current node is outside its allowed range, return false.
+
+```java
+return validate(node.left, low, node.val)
+    && validate(node.right, node.val, high);
+```
+
+- Going LEFT: Update `high` to the current node.
+- Going RIGHT: Update `low` to the current node.
+
+---
+
+# Test Case 1
+
+**Input:** `root = [2,1,3]`
+
+Tree:
+
+```text
+       2
+      / \
+     1   3
+```
+
+Expected Output: `true`
+
+### Step 1: Start with root = 2
+
+```java
+validate(2, Long.MIN_VALUE, Long.MAX_VALUE);
+```
+
+Think:
+
+- Current node = 2
+- Low = -Infinity
+- High = +Infinity
+
+Is 2 within this range? YES.
+
+### Step 2: Go LEFT
+
+```java
+validate(node.left, low, node.val);
+```
+
+Substitute:
+
+```java
+validate(1, Long.MIN_VALUE, 2);
+```
+
+Now:
+
+- Current node = 1
+- Low = -Infinity
+- High = 2
+
+Is 1 smaller than 2? YES.
+
+Node 1 is valid.
+
+Its left and right children are NULL.
+
+Both return `true`.
+
+### Step 3: Go RIGHT
+
+Now we come back to node 2.
+
+```java
+validate(node.right, node.val, high);
+```
+
+Substitute:
+
+```java
+validate(3, 2, Long.MAX_VALUE);
+```
+
+Now:
+
+- Current node = 3
+- Low = 2
+- High = +Infinity
+
+Is 3 greater than 2? YES.
+
+Node 3 is valid.
+
+Its left and right children are NULL.
+
+Both return `true`.
+
+### Final result
+
+Both left and right subtrees are valid.
+
+```java
+true && true = true;
+```
+
+**Output: true**
+
+---
+
+# Test Case 2
+
+**Input:** `root = [5,1,4,null,null,3,6]`
+
+Tree:
+
+```text
+         5
+        / \
+       1   4
+          / \
+         3   6
+```
+
+Expected Output: `false`
+
+### Step 1: Start with root = 5
+
+```java
+validate(5, Long.MIN_VALUE, Long.MAX_VALUE);
+```
+
+5 is within the allowed range.
+
+So continue.
+
+### Step 2: Go LEFT
+
+```java
+validate(1, Long.MIN_VALUE, 5);
+```
+
+Now:
+
+- Current node = 1
+- Low = -Infinity
+- High = 5
+
+Is 1 smaller than 5? YES.
+
+Node 1 is valid.
+
+Its children are NULL.
+
+Both return true.
+
+### Step 3: Go RIGHT
+
+Now return to node 5.
+
+```java
+validate(4, 5, Long.MAX_VALUE);
+```
+
+Now:
+
+- Current node = 4
+- Low = 5
+- High = +Infinity
+
+Check:
+
+```java
+if (node.val <= low || node.val >= high)
+```
+
+Substitute:
+
+```java
+if (4 <= 5 || 4 >= Long.MAX_VALUE)
+```
+
+Result:
+
+```text
+true || false = true
+```
+
+Therefore:
+
+```java
+return false;
+```
+
+**Output: false**
+
+Why?
+
+Because 4 is on the RIGHT side of 5.
+
+Every node in the right subtree of 5 must be greater than 5.
+
+But 4 is smaller than 5.
+
+That's why the tree is invalid.
+
+---
+
+# 3. Remember this simple table
+
+| Situation | What happens? |
+|---|---|
+| Start at root 2 | Low = -∞, High = +∞ |
+| Move LEFT from 2 | High becomes 2 |
+| Move RIGHT from 2 | Low becomes 2 |
+| Move LEFT from 5 | High becomes 5 |
+| Move RIGHT from 5 | Low becomes 5 |
+| Node outside range | Return false |
+| Node is null | Return true |
+
+### The most important thing to remember
+
+Imagine you are standing at node 5:
+
+```text
+       5
+      / \
+     3   8
+```
+
+- Left side: Values must be smaller than 5.
+- Right side: Values must be greater than 5.
+
+Now imagine node 8 has a left child 6:
+
+```text
+       5
+      / \
+     3   8
+        /
+       6
+```
+
+Node 6 must be:
+- Greater than 5.
+- Smaller than 8.
+
+So its range is `(5, 8)`.
+
+**This is the entire logic of the Min-Max approach.** Every node must follow the boundaries of all its ancestors, not just its parent.
