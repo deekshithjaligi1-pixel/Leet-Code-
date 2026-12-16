@@ -26,3 +26,406 @@ class Solution {
        return new ArrayList<List<Integer>>(result);
     }
 }
+
+Let's dry-run your **3Sum (LeetCode 15)** code step by step. We'll track `i`, `j`, `k`, `sum`, and `result`.
+
+### Test Case
+
+```java
+nums = [-1, 0, 1, 2, -1, -4];
+```
+
+Expected Output:
+
+```text
+[[-1, -1, 2], [-1, 0, 1]]
+```
+
+## Step 1: Sort the array
+
+```java
+Arrays.sort(nums);
+```
+
+Original array:
+
+```text
+[-1, 0, 1, 2, -1, -4]
+```
+
+After sorting:
+
+```text
+[-4, -1, -1, 0, 1, 2]
+```
+
+Why sort?
+
+Because sorting helps us decide whether to move `j` or `k` based on the sum.
+
+## Step 2: Understand three pointers
+
+```java
+for(int i = 0; i < nums.length-2; i++) {
+    int j = i+1;
+    int k = nums.length-1;
+}
+```
+
+We use three pointers:
+
+- `i` → First element.
+- `j` → Second element.
+- `k` → Third element.
+
+Our target is:
+
+```text
+nums[i] + nums[j] + nums[k] = 0
+```
+
+## Step 3: First iteration (i = 0)
+
+Array:
+
+```text
+[-4, -1, -1, 0, 1, 2]
+  i   j              k
+```
+
+Initially:
+
+```text
+i = 0
+j = 1
+k = 5
+```
+
+### Iteration 1
+
+```java
+sum = nums[i] + nums[j] + nums[k];
+```
+
+Substitute:
+
+```text
+sum = -4 + (-1) + 2
+sum = -3
+```
+
+Check:
+
+```java
+if (sum == 0)
+```
+
+False.
+
+```java
+else if (sum > 0)
+```
+
+False.
+
+Therefore:
+
+```java
+else {
+    j++;
+}
+```
+
+Now:
+
+```text
+i = 0
+j = 2
+k = 5
+```
+
+### Iteration 2
+
+```text
+sum = -4 + (-1) + 2
+sum = -3
+```
+
+Sum is negative.
+
+Therefore:
+
+```java
+j++;
+```
+
+Now:
+
+```text
+i = 0
+j = 3
+k = 5
+```
+
+### Iteration 3
+
+```text
+sum = -4 + 0 + 2
+sum = -2
+```
+
+Sum is negative.
+
+Move `j`:
+
+```text
+j = 4
+```
+
+### Iteration 4
+
+```text
+sum = -4 + 1 + 2
+sum = -1
+```
+
+Sum is negative.
+
+Move `j`:
+
+```text
+j = 5
+k = 5
+```
+
+Now:
+
+```java
+while(j < k)
+```
+
+`5 < 5` is false.
+
+Stop this iteration of `i`.
+
+No triplet found for `i = 0`.
+
+---
+
+## Step 4: Second iteration (i = 1)
+
+Now:
+
+```text
+i = 1
+j = 2
+k = 5
+```
+
+Array:
+
+```text
+[-4, -1, -1, 0, 1, 2]
+      i   j        k
+```
+
+### Iteration 1
+
+```text
+sum = -1 + (-1) + 2
+sum = 0
+```
+
+We found our first triplet!
+
+Execute:
+
+```java
+list.add(nums[i]);
+list.add(nums[j]);
+list.add(nums[k]);
+```
+
+List becomes:
+
+```text
+[-1, -1, 2]
+```
+
+Then:
+
+```java
+j++;
+k--;
+```
+
+Now:
+
+```text
+j = 3
+k = 4
+```
+
+Add the triplet:
+
+```java
+result.add(list);
+```
+
+Result:
+
+```text
+[[-1, -1, 2]]
+```
+
+### Iteration 2
+
+```text
+sum = -1 + 0 + 1
+sum = 0
+```
+
+We found another triplet!
+
+List:
+
+```text
+[-1, 0, 1]
+```
+
+Move both pointers:
+
+```text
+j = 4
+k = 3
+```
+
+Add to result:
+
+```text
+[[-1, -1, 2], [-1, 0, 1]]
+```
+
+Now `j < k` is false.
+
+Stop.
+
+---
+
+## Step 5: Third iteration (i = 2)
+
+Now:
+
+```text
+i = 2
+j = 3
+k = 5
+```
+
+### Iteration 1
+
+```text
+sum = -1 + 0 + 2
+sum = 1
+```
+
+Sum is greater than zero.
+
+Execute:
+
+```java
+k--;
+```
+
+Now:
+
+```text
+j = 3
+k = 4
+```
+
+### Iteration 2
+
+```text
+sum = -1 + 0 + 1
+sum = 0
+```
+
+Triplet found:
+
+```text
+[-1, 0, 1]
+```
+
+Add it to the HashSet.
+
+But this triplet already exists!
+
+Therefore, HashSet does not store the duplicate.
+
+Move both pointers:
+
+```text
+j = 4
+k = 3
+```
+
+Stop.
+
+The remaining iterations do not find any new triplets.
+
+---
+
+## 6. Complete Dry Run Table
+
+Sorted array:
+
+```text
+[-4, -1, -1, 0, 1, 2]
+```
+
+| i | j | k | Sum | Action |
+|---:|---:|---:|---:|---|
+| 0 | 1 | 5 | -3 | j++ |
+| 0 | 2 | 5 | -3 | j++ |
+| 0 | 3 | 5 | -2 | j++ |
+| 0 | 4 | 5 | -1 | j++ |
+| 1 | 2 | 5 | 0 | Store [-1,-1,2] |
+| 1 | 3 | 4 | 0 | Store [-1,0,1] |
+| 2 | 3 | 5 | 1 | k-- |
+| 2 | 3 | 4 | 0 | Duplicate |
+
+Final result:
+
+```text
+[[-1, -1, 2], [-1, 0, 1]]
+```
+
+---
+
+## 7. Understand why we move j and k
+
+This is very important for interviews.
+
+| Condition | Action | Reason |
+|---|---|---|
+| `sum == 0` | `j++`, `k--` | Found a triplet |
+| `sum > 0` | `k--` | Sum is too large |
+| `sum < 0` | `j++` | Sum is too small |
+
+Because the array is sorted:
+
+- Moving `j` right increases the sum.
+- Moving `k` left decreases the sum.
+
+### 8. One improvement in your code
+
+Your HashSet handles duplicate triplets, but you can optimize by skipping duplicate values of `i` and avoiding the HashSet.
+
+Also, use `long` for the sum if handling extreme integer values.
+
+**Complexity of your current solution:**
+- Sorting: O(n log n)
+- Three-pointer traversal: O(n²)
+- Overall: O(n²) time.
+- Extra space: O(n) for the result set, excluding sorting space.
